@@ -12,9 +12,16 @@ const ACCESS_KEY =
 
 type Status = "idle" | "submitting" | "success" | "error";
 
+const STARTERS = [
+  { label: "💼 I have a role for you", text: "Hi Prashanjeet, we have a role that might be a great fit — " },
+  { label: "🤝 Let's collaborate", text: "Hey Prashanjeet, I'd love to collaborate on " },
+  { label: "👋 Just saying hi", text: "Hi Prashanjeet! I came across your portfolio and " },
+];
+
 export default function Contact() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,6 +43,7 @@ export default function Contact() {
       if (json.success) {
         setStatus("success");
         form.reset();
+        setMessage("");
       } else {
         setStatus("error");
         setError(json.message || "Something went wrong. Please email me directly.");
@@ -143,6 +151,28 @@ export default function Contact() {
                     autoComplete="off"
                   />
 
+                  {/* one-tap starters */}
+                  <div className="flex flex-wrap gap-2">
+                    {STARTERS.map((s) => (
+                      <motion.button
+                        key={s.label}
+                        type="button"
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => {
+                          setMessage(s.text);
+                          (
+                            document.querySelector(
+                              "#contact textarea[name='message']"
+                            ) as HTMLTextAreaElement | null
+                          )?.focus();
+                        }}
+                        className="rounded-full border border-ink-700/70 bg-ink-800/40 px-3 py-1 text-xs text-ink-300 transition-colors hover:border-accent-soft/60 hover:text-white"
+                      >
+                        {s.label}
+                      </motion.button>
+                    ))}
+                  </div>
+
                   <Field label="Name" name="name" type="text" placeholder="Your name" />
                   <Field
                     label="Email"
@@ -158,6 +188,8 @@ export default function Contact() {
                       name="message"
                       required
                       rows={4}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell me a bit about it..."
                       className="w-full resize-none rounded-lg border border-ink-700 bg-ink-950/60 px-4 py-3 text-white placeholder-ink-600 outline-none transition-colors focus:border-accent-soft focus:ring-1 focus:ring-accent-soft"
                     />

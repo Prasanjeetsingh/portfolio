@@ -5,8 +5,10 @@ import About from "./components/About";
 import Experience from "./components/Experience";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
+import Terminal from "./components/Terminal";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import FloatingContact from "./components/FloatingContact";
 
 export default function App() {
   return (
@@ -31,10 +33,12 @@ export default function App() {
         <Experience />
         <Skills />
         <Projects />
+        <Terminal />
         <Contact />
       </main>
 
       <Footer />
+      <FloatingContact />
     </>
   );
 }

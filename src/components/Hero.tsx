@@ -8,26 +8,73 @@ import ErrorBoundary from "./ErrorBoundary";
 import { profile } from "../data/profile";
 import { letter, stagger } from "../lib/motion";
 
-/** Shown if the 3D scene can't load (e.g. WebGL unavailable). */
+/**
+ * Premium animated orb — used on mobile (instead of the heavy 3D scene) and as
+ * the WebGL fallback. All transform/opacity animations → smooth on phones.
+ */
 function SceneFallback() {
+  const orbit = (size: number, count: number, dur: number, dir = 1, color = "bg-accent-soft") =>
+    Array.from({ length: count }).map((_, i) => {
+      const angle = (i / count) * 360;
+      return (
+        <motion.span
+          key={`${size}-${i}`}
+          className={`absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full ${color} shadow-[0_0_8px_currentColor]`}
+          style={{ translateX: "-50%", translateY: "-50%" }}
+          animate={{
+            x: [
+              Math.cos((angle * Math.PI) / 180) * size,
+              Math.cos(((angle + 360 * dir) * Math.PI) / 180) * size,
+            ],
+            y: [
+              Math.sin((angle * Math.PI) / 180) * size,
+              Math.sin(((angle + 360 * dir) * Math.PI) / 180) * size,
+            ],
+          }}
+          transition={{ repeat: Infinity, duration: dur, ease: "linear" }}
+        />
+      );
+    });
+
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+    <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+      {/* spinning conic glow */}
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ repeat: Infinity, duration: 14, ease: "linear" }}
+        className="absolute h-72 w-72 rounded-full opacity-60 blur-2xl"
+        style={{
+          background:
+            "conic-gradient(from 0deg, #2563eb, #a855f7, #2563eb00, #3b82f6, #2563eb)",
+        }}
+      />
+      {/* rotating rings */}
       <motion.div
         animate={{ rotate: 360 }}
         transition={{ repeat: Infinity, duration: 18, ease: "linear" }}
-        className="absolute h-72 w-72 rounded-full border border-accent/30"
+        className="absolute h-72 w-72 rounded-full border border-dashed border-accent/30"
       />
       <motion.div
         animate={{ rotate: -360 }}
         transition={{ repeat: Infinity, duration: 26, ease: "linear" }}
-        className="absolute h-56 w-56 rounded-full border border-fuchsia-500/20"
+        className="absolute h-56 w-56 rounded-full border border-fuchsia-500/25"
       />
+      {/* orbiting particles */}
+      {orbit(144, 6, 16, 1, "bg-accent-soft")}
+      {orbit(110, 4, 22, -1, "bg-fuchsia-400")}
+      {/* pulsing core */}
       <motion.div
-        animate={{ scale: [1, 1.12, 1], opacity: [0.6, 0.95, 0.6] }}
+        animate={{ scale: [1, 1.14, 1], opacity: [0.55, 0.95, 0.55] }}
         transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-        className="h-40 w-40 rounded-full bg-gradient-to-tr from-accent via-accent-soft to-fuchsia-500 blur-2xl"
+        className="absolute h-40 w-40 rounded-full bg-gradient-to-tr from-accent via-accent-soft to-fuchsia-500 blur-2xl"
       />
-      <span className="relative font-mono text-2xl font-bold text-white">{"</>"}</span>
+      <motion.span
+        animate={{ scale: [1, 1.06, 1] }}
+        transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+        className="relative font-mono text-2xl font-bold text-white"
+      >
+        {"</>"}
+      </motion.span>
     </div>
   );
 }
@@ -74,10 +121,12 @@ function MagneticButton({
   children,
   href,
   primary,
+  className = "",
 }: {
   children: React.ReactNode;
   href: string;
   primary?: boolean;
+  className?: string;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const x = useMotionValue(0);
@@ -104,11 +153,11 @@ function MagneticButton({
       onMouseMove={onMove}
       onMouseLeave={reset}
       style={{ x: sx, y: sy }}
-      className={
+      className={`${
         primary
-          ? "group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-white shadow-[0_8px_30px_-6px] shadow-accent transition-colors hover:bg-accent-soft"
-          : "inline-flex items-center gap-2 rounded-full border border-ink-700 px-6 py-3 font-medium text-ink-200 transition-colors hover:border-ink-500 hover:text-white"
-      }
+          ? "group bg-accent text-white shadow-[0_8px_30px_-6px] shadow-accent hover:bg-accent-soft"
+          : "border border-ink-700 text-ink-200 hover:border-ink-500 hover:text-white"
+      } inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-medium transition-colors ${className}`}
     >
       {children}
     </motion.a>
@@ -131,31 +180,38 @@ export default function Hero() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-ink-700/80 bg-ink-900/60 px-3 py-1 font-mono text-xs text-ink-300"
+              className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-ink-700/80 bg-ink-900/60 px-3 py-1 font-mono text-xs text-ink-300"
             >
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2 w-2 flex-none">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
               </span>
-              Available for opportunities · {profile.location}
+              <span className="truncate">
+                Available for opportunities
+                <span className="hidden sm:inline"> · {profile.location}</span>
+              </span>
             </motion.span>
 
             <motion.h1
               variants={stagger(0.04)}
               initial="hidden"
               animate="show"
-              className="font-heading text-5xl font-extrabold leading-[1.05] tracking-tight text-white md:text-7xl"
+              className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-7xl"
               style={{ perspective: 600 }}
               aria-label={profile.name}
             >
               {words.map((word, wi) => (
-                <span key={wi} className="inline-block whitespace-nowrap">
+                <span
+                  key={wi}
+                  className={`inline-block whitespace-nowrap ${
+                    wi < words.length - 1 ? "mr-[0.25em]" : ""
+                  }`}
+                >
                   {word.split("").map((c, ci) => (
                     <motion.span key={ci} variants={letter} className="inline-block">
                       {c}
                     </motion.span>
                   ))}
-                  {wi < words.length - 1 && " "}
                 </span>
               ))}
             </motion.h1>
@@ -178,12 +234,14 @@ export default function Hero() {
               features end-to-end in production.
             </motion.p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <MagneticButton href="#work" primary>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <MagneticButton href="#work" primary className="w-full sm:w-auto">
                 View my work
                 <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
               </MagneticButton>
-              <MagneticButton href="#contact">Get in touch</MagneticButton>
+              <MagneticButton href="#contact" className="w-full sm:w-auto">
+                Get in touch
+              </MagneticButton>
             </div>
 
             <div className="mt-8 flex items-center gap-4">
@@ -199,7 +257,7 @@ export default function Hero() {
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
                   aria-label={label}
-                  className="text-ink-500 transition-colors hover:text-white hover:-translate-y-0.5 inline-block"
+                  className="-m-1.5 inline-block p-1.5 text-ink-500 transition-colors hover:-translate-y-0.5 hover:text-white"
                 >
                   <Icon className="h-5 w-5" />
                 </a>
@@ -209,6 +267,8 @@ export default function Hero() {
 
           {/* Right: interactive 3D scene */}
           <div className="relative min-h-[320px] flex-1 md:min-h-0">
+            {/* Interactive 3D robot on all screen sizes; the animated orb is a
+                fallback only when WebGL is unavailable. */}
             <ErrorBoundary fallback={<SceneFallback />}>
               <SplineScene
                 scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"

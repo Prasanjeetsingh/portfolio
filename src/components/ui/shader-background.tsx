@@ -179,8 +179,10 @@ const ShaderBackground = ({ className }: { className?: string }) => {
       },
     };
 
-    // Cap the drawing buffer for performance on hi-dpi / large screens.
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Cap the drawing buffer for performance. Phones get a lower cap to save
+    // battery / GPU; hi-dpi desktops are capped at 1.5x.
+    const isSmall = window.matchMedia("(max-width: 767px)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1 : 1.5);
     const resizeCanvas = () => {
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
@@ -232,8 +234,20 @@ const ShaderBackground = ({ className }: { className?: string }) => {
       frameId = requestAnimationFrame(render);
     }
 
+    // Pause the render loop while the tab is hidden (saves battery on mobile).
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (frameId) cancelAnimationFrame(frameId);
+        frameId = 0;
+      } else if (!prefersReducedMotion && !frameId) {
+        frameId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       window.removeEventListener("resize", resizeCanvas);
+      document.removeEventListener("visibilitychange", onVisibility);
       if (frameId) cancelAnimationFrame(frameId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
