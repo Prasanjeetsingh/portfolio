@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-ink-950: #09090b;
+  --color-ink-900: #18181b;
+  --color-ink-800: #27272a;
+  --color-ink-700: #3f3f46;
+  --color-ink-500: #71717a;
+  --color-ink-400: #a1a1aa;
+  --color-ink-300: #d4d4d8;
+  --color-accent: #2563eb;
+  --color-accent-soft: #3b82f6;
+
+  /* shadcn-style tokens (for the copied ui/ components) */
+  --color-card: #0a0a0f;
+  --color-card-foreground: #fafafa;
+  --color-muted-foreground: #a1a1aa;
+  --color-border: #27272a;
+}
+
+/* Default border color for the copied shadcn components (Tailwind v4
+   defaults bare `border` to currentColor). */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+}
+
+/* Spotlight entrance animation (aceternity) */
+@keyframes spotlight {
+  0% {
+    opacity: 0;
+    transform: translate(-72%, -62%) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -40%) scale(1);
+  }
+}
+.animate-spotlight {
+  animation: spotlight 2s ease 0.75s 1 forwards;
+}
+
+/* Loader used by the Spline Suspense fallback */
+.loader {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-block;
+  border-top: 3px solid var(--color-accent-soft);
+  border-right: 3px solid transparent;
+  box-sizing: border-box;
+  animation: loader-rotate 0.9s linear infinite;
+}
+@keyframes loader-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  scroll-margin-top: 5rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-ink-950);
+  color: var(--color-ink-300);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  color: #fff;
+}
+
+/* Subtle dotted grid backdrop */
+.bg-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-ink-700) 55%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 26px 26px;
+}
+
+.glass {
+  background: color-mix(in srgb, var(--color-ink-900) 60%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink-950);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-800);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-700);
+}

@@ -1,0 +1,243 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import { ArrowDown, Github, Linkedin, Mail, Code2 } from "lucide-react";
+import { SplineScene } from "@/components/ui/splite";
+import { Spotlight } from "@/components/ui/spotlight";
+import { Card } from "@/components/ui/card";
+import ErrorBoundary from "./ErrorBoundary";
+import { profile } from "../data/profile";
+import { letter, stagger } from "../lib/motion";
+
+/** Shown if the 3D scene can't load (e.g. WebGL unavailable). */
+function SceneFallback() {
+  return (
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ repeat: Infinity, duration: 18, ease: "linear" }}
+        className="absolute h-72 w-72 rounded-full border border-accent/30"
+      />
+      <motion.div
+        animate={{ rotate: -360 }}
+        transition={{ repeat: Infinity, duration: 26, ease: "linear" }}
+        className="absolute h-56 w-56 rounded-full border border-fuchsia-500/20"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.12, 1], opacity: [0.6, 0.95, 0.6] }}
+        transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+        className="h-40 w-40 rounded-full bg-gradient-to-tr from-accent via-accent-soft to-fuchsia-500 blur-2xl"
+      />
+      <span className="relative font-mono text-2xl font-bold text-white">{"</>"}</span>
+    </div>
+  );
+}
+
+const ROLES = [
+  "SDE II @ Amazon",
+  "Full-Stack Developer",
+  "Backend + React",
+  "Java · Spring Boot · AWS · React",
+];
+
+function useTypewriter(words: string[], speed = 90, pause = 1600) {
+  const [text, setText] = useState("");
+  const [i, setI] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const current = words[i % words.length];
+    let timeout: number;
+
+    if (!deleting && text === current) {
+      timeout = window.setTimeout(() => setDeleting(true), pause);
+    } else if (deleting && text === "") {
+      setDeleting(false);
+      setI((p) => p + 1);
+    } else {
+      timeout = window.setTimeout(
+        () => {
+          setText((prev) =>
+            deleting ? current.slice(0, prev.length - 1) : current.slice(0, prev.length + 1)
+          );
+        },
+        deleting ? speed / 2 : speed
+      );
+    }
+    return () => window.clearTimeout(timeout);
+  }, [text, deleting, i, words, speed, pause]);
+
+  return text;
+}
+
+/** Button that subtly leans toward the cursor. */
+function MagneticButton({
+  children,
+  href,
+  primary,
+}: {
+  children: React.ReactNode;
+  href: string;
+  primary?: boolean;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 200, damping: 15 });
+  const sy = useSpring(y, { stiffness: 200, damping: 15 });
+
+  const onMove = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * 0.3);
+    y.set((e.clientY - (r.top + r.height / 2)) * 0.4);
+  };
+  const reset = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.a
+      ref={ref}
+      href={href}
+      onMouseMove={onMove}
+      onMouseLeave={reset}
+      style={{ x: sx, y: sy }}
+      className={
+        primary
+          ? "group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-white shadow-[0_8px_30px_-6px] shadow-accent transition-colors hover:bg-accent-soft"
+          : "inline-flex items-center gap-2 rounded-full border border-ink-700 px-6 py-3 font-medium text-ink-200 transition-colors hover:border-ink-500 hover:text-white"
+      }
+    >
+      {children}
+    </motion.a>
+  );
+}
+
+export default function Hero() {
+  const typed = useTypewriter(ROLES);
+  const words = profile.name.split(" ");
+
+  return (
+    <section id="top" className="relative mx-auto max-w-6xl px-6 pt-28 pb-12 md:pt-36">
+      <Card className="relative h-auto overflow-hidden border-ink-800/70 bg-black/[0.55] md:h-[560px]">
+        <Spotlight className="-top-40 left-0 md:-top-20 md:left-60" fill="#3b82f6" />
+
+        <div className="flex flex-col md:flex-row md:h-full">
+          {/* Left content */}
+          <div className="relative z-10 flex flex-1 flex-col justify-center p-8 md:p-12">
+            <motion.span
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-ink-700/80 bg-ink-900/60 px-3 py-1 font-mono text-xs text-ink-300"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+              </span>
+              Available for opportunities · {profile.location}
+            </motion.span>
+
+            <motion.h1
+              variants={stagger(0.04)}
+              initial="hidden"
+              animate="show"
+              className="font-heading text-5xl font-extrabold leading-[1.05] tracking-tight text-white md:text-7xl"
+              style={{ perspective: 600 }}
+              aria-label={profile.name}
+            >
+              {words.map((word, wi) => (
+                <span key={wi} className="inline-block whitespace-nowrap">
+                  {word.split("").map((c, ci) => (
+                    <motion.span key={ci} variants={letter} className="inline-block">
+                      {c}
+                    </motion.span>
+                  ))}
+                  {wi < words.length - 1 && " "}
+                </span>
+              ))}
+            </motion.h1>
+
+            <div className="mt-4 h-8 font-mono text-lg text-accent-soft md:text-xl">
+              {typed}
+              <span className="ml-0.5 inline-block w-[2px] animate-pulse bg-accent-soft align-middle">
+                &nbsp;
+              </span>
+            </div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.9 }}
+              className="mt-6 max-w-md text-ink-400"
+            >
+              Full-stack engineer at Amazon — I build distributed backend systems in
+              Java &amp; Spring Boot and the React front-ends on top, shipping reliable
+              features end-to-end in production.
+            </motion.p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <MagneticButton href="#work" primary>
+                View my work
+                <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+              </MagneticButton>
+              <MagneticButton href="#contact">Get in touch</MagneticButton>
+            </div>
+
+            <div className="mt-8 flex items-center gap-4">
+              {[
+                { Icon: Github, href: profile.socials.github, label: "GitHub" },
+                { Icon: Linkedin, href: profile.socials.linkedin, label: "LinkedIn" },
+                { Icon: Code2, href: profile.socials.leetcode, label: "LeetCode" },
+                { Icon: Mail, href: profile.socials.email, label: "Email" },
+              ].map(({ Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="text-ink-500 transition-colors hover:text-white hover:-translate-y-0.5 inline-block"
+                >
+                  <Icon className="h-5 w-5" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: interactive 3D scene */}
+          <div className="relative min-h-[320px] flex-1 md:min-h-0">
+            <ErrorBoundary fallback={<SceneFallback />}>
+              <SplineScene
+                scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
+                className="h-full w-full"
+              />
+            </ErrorBoundary>
+            {/* fade the scene into the card on the left edge */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-black/60 to-transparent md:block hidden" />
+          </div>
+        </div>
+      </Card>
+
+      {/* scroll cue */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.4 }}
+        className="mt-8 flex justify-center"
+      >
+        <motion.a
+          href="#about"
+          aria-label="Scroll down"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ repeat: Infinity, duration: 1.8 }}
+          className="text-ink-500 hover:text-white"
+        >
+          <ArrowDown className="h-5 w-5" />
+        </motion.a>
+      </motion.div>
+    </section>
+  );
+}
