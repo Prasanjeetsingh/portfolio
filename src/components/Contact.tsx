@@ -4,11 +4,11 @@ import { Send, CheckCircle2, AlertCircle, Github, Linkedin, Mail, Code2 } from "
 import Reveal from "./Reveal";
 import { profile } from "../data/profile";
 
-// Web3Forms access key. Get a free one at https://web3forms.com (enter your email,
-// the key arrives instantly). Put it in a `.env` file as VITE_WEB3FORMS_KEY=...
+// Web3Forms access key. This is a PUBLIC key (safe in frontend) that routes
+// submissions to Prashanjeet's inbox. An env var (VITE_WEB3FORMS_KEY) overrides it.
 const ACCESS_KEY =
   (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined) ??
-  "REPLACE_WITH_YOUR_WEB3FORMS_ACCESS_KEY";
+  "2a1de194-af16-45d8-ab2b-d8ea396b53e7";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
